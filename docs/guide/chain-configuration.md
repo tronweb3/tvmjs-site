@@ -71,6 +71,24 @@ if (common.isTron()) {
 }
 ```
 
+## Fork version
+
+Some `java-tron` rules are gated by node fork versions (`ForkController`) rather than governance
+proposals. Configure `forkVersion` on `Common` (default `'4.8.2.3'`, exported as
+`DEFAULT_FORK_VERSION`), and query it with `forkVersion()` or `isForkVersionPassed()`:
+
+```ts
+import { Common, TronMainnet } from '@tvmjs/common';
+
+const historical = new Common({ chain: TronMainnet, forkVersion: '4.7.0' });
+historical.forkVersion(); // '4.7.0'
+historical.isForkVersionPassed('4.7.1'); // false
+```
+
+Versions compare numerically per segment (missing trailing segments count as zero, so `'4.8.2'`
+equals `'4.8.2.0'`). `Common.isCompatibleWith()` requires matching `forkVersion` across VM and TVM
+layers.
+
 ## Network proposals
 
 TRON gates some behaviour behind on-chain proposals rather than hardforks. Declare which are active
@@ -83,24 +101,28 @@ import { Common, TronMainnet } from '@tvmjs/common';
 // Include 65 when supplying custom activatedProposals to preserve default memory pricing.
 const common = new Common({
   chain: TronMainnet,
-  activatedProposals: [65, 95, 96],
+  activatedProposals: [65, 96],
 });
 
 common.isActivatedProposal(96); // true
-common.activatedProposals(); // [65, 95, 96]
+common.activatedProposals(); // [65, 96]
 ```
 
-| Proposal | Name               | Effect in TVMJS                                                                                                                               |
-| -------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 65       | —                  | Enabled by default in TRON presets; aligns `MLOAD`, `MSTORE`, and `MSTORE8` Energy costs                                                      |
-| 95       | `ALLOW_TVM_PRAGUE` | Recognized proposal flag; execution gating is not yet connected in the current release                                                        |
-| 96       | `ALLOW_TVM_OSAKA`  | Gates TIP-854 strict calldata validation and full energy consumption on the `0x09` and `0x0a` precompiles (CLZ still requires `eips: [7939]`) |
+| Proposal | Name                                            | Effect in TVMJS                                                                                                                                                                                                                                                                                                             |
+| -------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 65       | `ALLOW_HIGHER_LIMIT_FOR_MAX_CPU_TIME_OF_ONE_TX` | Enabled by default in TRON presets; adds 1 Energy to `MLOAD`, `MSTORE`, and `MSTORE8`                                                                                                                                                                                                                                       |
+| 89       | `ALLOW_TVM_BLOB`                                | Opt-in (not enabled by default); enables TRON's zero-valued `BLOBHASH` (`0x49`, 3 Energy) and `BLOBBASEFEE` (`0x4a`, 2 Energy) compatibility instructions without enabling Ethereum Blob txs or EIP-4844/7516                                                                                                               |
+| 95       | `ALLOW_TVM_PRAGUE`                              | Opt-in (not enabled by default; consumed by `@tvmjs/client`, requires `forkVersion >= '4.8.2'`); installs and maintains `BlockHashHistory` (`410000f90827f1c53a10cb7a02335b175320002935`, 8191 prior block IDs). Standalone `Common`/`TVM`/`VM` does not install it                                                         |
+| 96       | `ALLOW_TVM_OSAKA`                               | Enabled by default in `@tvmjs/client` and `createCurrentTronMainnetCommon()` (opt-in on standalone `Common`); directly gates `CLZ` (5 Energy), Osaka `MODEXP` (TIP-7883), `P256VERIFY` (`0x100`, 6900 Energy), and TIP-854 `0x09`/`0x0a` calldata validation in TVM (`VOTEWITNESS` and resource opcodes remain unsupported) |
+| 97       | `ALLOW_HARDEN_RESOURCE_CALCULATION`             | Opt-in (not enabled by default; consumed by `@tvmjs/client`, requires `forkVersion >= '4.8.2'`); applies exact `int64` checks to supported wallet resource quotas, usage, recovery windows, and adaptive global Energy math                                                                                                 |
+| 99       | `ALLOW_OPTIMIZE_TVM_STORAGE`                    | Opt-in (not enabled by default; requires `forkVersion >= '4.8.2.3'`); explicitly declares full-slot new-state storage compatibility (omitting it still uses full-slot local storage, not Java's legacy P99-off aliases)                                                                                                     |
 
-IDs are validated, de-duplicated and stored ascending. TRON chain presets include Proposal 65 by default.
-When overriding `activatedProposals`, remember to include `65` to retain preset memory instruction pricing.
-`Common` does **not** mutate EIPs or params from proposal state on its own — it exposes the flags, and
-execution consumers use them as feature gates (for example, enabling `CLZ` opcode support still requires
-explicit `eips: [7939]`).
+IDs are validated, de-duplicated and stored ascending. TRON chain presets include Proposal 65 by
+default (`@tvmjs/client` and `createCurrentTronMainnetCommon()` enable `[65, 96]` plus `eips: [7939]`).
+When overriding `activatedProposals`, remember to include `65` to retain preset memory instruction
+pricing. `Common` does **not** mutate EIPs or params from proposal state on its own — it exposes the
+flags, and execution consumers apply the corresponding feature gates (for example, `TVM` reads
+Proposal 96 directly for `CLZ`, while explicit `eips: [7939]` remains independently available).
 
 ## TIPs and explicit EIPs
 

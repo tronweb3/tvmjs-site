@@ -26,21 +26,21 @@ export type Milestone = {
  * placeholder.
  *
  * Q2 mirrors the 1.0.0 announcement (see app/announcement/announcements.tsx), Q3
- * summarises 1.1.0, and the Q4 release summarises 1.2.0. Keep release entries in
- * step with the corresponding announcements.
+ * summarises 1.1.0, and Q4 records both the 1.2.0 and 1.3.0 releases. Keep release entries
+ * in step with the corresponding announcements.
  */
 export const MILESTONES: Milestone[] = [
   {
-    id: '2026-q4-plan',
+    id: '1.3.0-release',
     quarter: 'Q4',
     year: '2026',
-    status: 'planned',
-    summary: 'Execution diagnostics, java-tron compatibility, release reliability, and security.',
+    status: 'released',
+    summary: 'TVMJS 1.3.0 — diagnostic tracing, java-tron v4.8.2.3 compatibility, stability and hardening.',
     items: [
-      'Add transaction diagnostics to `@tvmjs/client` debug RPC, combining execution summaries, Energy usage, common failure reasons, and tool-friendly results.',
-      'Compare core execution with java-tron v4.8.2.3, fix confirmed compatibility gaps, and strengthen regressions for storage, deployment, precompiles, and rollback.',
-      'Complete at least one stable release with all agreed core regressions passing, plus a four-hour fixed-workload run to check state isolation, hangs, and memory growth.',
-      'Maintain security scans and dependency reviews, with all confirmed High/Critical issues fixed and retested before release.',
+      "Added lightweight transaction diagnostics (`tracer: 'diagnostic'`, `schemaVersion: '1.0.0'`) to `@tvmjs/client` `debug_traceTransaction`, combining execution summaries, Energy breakdown and billing, call frames, decoded revert/failure locations, bounded replay queues, allocation budgets and typed `TraceError` reporting.",
+      'Aligned supported execution, precompiles, proposals and local resource settlement with java-tron v4.8.2.3: added `Common.forkVersion`, opt-in Proposals 89/95/97/99, direct Proposal 96 gating (`CLZ`, TIP-7883 `MODEXP`, `P256VERIFY`, `0x09`/`0x0a`), whole-transaction `OUT_OF_TIME` guards, `CALLTOKEN` zero-ID rejection, adaptive global Energy, fee pool and shared bandwidth, backed by captured Java differential suites.',
+      'Hardened exact `int64` account permissions, `MerkleStateManager.adoptState()` and root-scoped TRC-10 registry persistence, journal checkpoint baselines across `runTx()`/`runBlock()`/`BlockBuilder`, atomic Clique snapshots and locking, and MPT/binary-tree persistence and pruning.',
+      'Added a four-hour HTTP stability test harness in `@tvmjs/client` for state verification, trace budgets and memory observation, alongside strict `NodeNext` TypeScript packaging checks and security dependency audits with confirmed High/Critical issues resolved.',
     ],
   },
   {

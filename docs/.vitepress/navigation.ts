@@ -87,6 +87,7 @@ export const SIDEBAR: SidebarGroup[] = [
 
 /** Release notes, newest first. Each entry must have a matching `releases/vX.Y.Z.md`. */
 export const RELEASES: NavLink[] = [
+  { text: 'v1.3.0', link: '/releases/v1.3.0' },
   { text: 'v1.2.0', link: '/releases/v1.2.0' },
   { text: 'v1.1.0', link: '/releases/v1.1.0' },
 ];

@@ -25,12 +25,14 @@ governed by the **TRON chain profile** (`Common.isTron()`). Under default TVM pa
 precompiles, the 64-level call depth limit and TRON precompiles (`0x03`, `0x09`, `0x0a`) apply
 across all TRON presets (unless explicitly overridden via `params` or `customPrecompiles`).
 
-Newer behaviour is gated on TRON network proposals — see
-[network proposals](/guide/chain-configuration#network-proposals).
+Newer behaviour is gated on TRON network proposals and `java-tron` fork versions — see
+[Chain Configuration](/guide/chain-configuration).
 
 ## Fidelity and its limits
 
-TVMJS aims to match `java-tron`, with continuous alignment across releases (including Energy alignment verified across 71 reference scenarios in 1.2.0). But:
+TVMJS aims to match `java-tron`, with continuous alignment across releases (including `java-tron v4.8.2.3`
+reference suites covering Osaka precompiles, signatures, execution guards, proposals, and local
+resource settlement in 1.3.0). But:
 
 ::: danger Not a substitute for the real chain
 TVMJS is an execution library. Differences from `java-tron` are bugs, not features — but they can

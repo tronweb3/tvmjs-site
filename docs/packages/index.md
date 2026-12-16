@@ -6,9 +6,9 @@ dependency arrows below show what pulls in what.
 
 ## Client and node
 
-| Package                                                        | Description                                                                         |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`@tvmjs/client`](https://www.npmjs.com/package/@tvmjs/client) | Local TRON development node: CLI (`tvmjs`), REST API (`/wallet/*`), mining controls |
+| Package                                                        | Description                                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [`@tvmjs/client`](https://www.npmjs.com/package/@tvmjs/client) | Local TRON development node: CLI (`tvmjs`), REST API (`/wallet/*`), debug diagnostic tracing, mining controls |
 
 ## Execution
 
@@ -57,13 +57,15 @@ dependency arrows below show what pulls in what.
 
 ## Versioning
 
-The packages are released together but do not share one version number. As of the 1.2.0 release:
+The packages are released together but do not share one version number. As of the 1.3.0 release:
 
-| Version | Packages                                                                                                                                                |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `1.2.0` | `@tvmjs/binarytree`, `@tvmjs/block`, `@tvmjs/blockchain`, `@tvmjs/common`, `@tvmjs/statemanager`, `@tvmjs/tvm`, `@tvmjs/tx`, `@tvmjs/util`, `@tvmjs/vm` |
-| `1.0.2` | `@tvmjs/mpt`                                                                                                                                            |
-| `1.0.0` | `@tvmjs/client`, `@tvmjs/rlp`                                                                                                                           |
+| Version | Packages                                                                                 |
+| ------- | ---------------------------------------------------------------------------------------- |
+| `1.3.0` | `@tvmjs/blockchain`, `@tvmjs/common`, `@tvmjs/statemanager`, `@tvmjs/tvm`, `@tvmjs/util` |
+| `1.2.1` | `@tvmjs/binarytree`, `@tvmjs/block`, `@tvmjs/tx`, `@tvmjs/vm`                            |
+| `1.1.0` | `@tvmjs/client`                                                                          |
+| `1.0.3` | `@tvmjs/mpt`                                                                             |
+| `1.0.0` | `@tvmjs/rlp`                                                                             |
 
 ## Reference documentation
 

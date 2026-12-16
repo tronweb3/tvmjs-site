@@ -42,12 +42,22 @@ TRON splits authority into permission types with weighted keys and a threshold:
 `Key` and `Permission` interfaces describe the shape. Validation is threshold-based — the summed
 weight of the supplied signatures must reach the permission's threshold.
 
+Starting in 1.3.0, permission thresholds and key weights accept exact `int64` values
+(`number | bigint`) and are validated on account construction, assignment, and updates. Use `bigint`
+above `Number.MAX_SAFE_INTEGER`; RLP encoding preserves wire bytes for safe values and decodes safe
+values as `number` and larger values as `bigint`. `@tvmjs/util` also exports
+`createDefaultTronPermissions(address)` and `DEFAULT_TRON_ACTIVE_OPERATIONS` for constructing
+standard owner/active permissions.
+
 The [`ValidateMultiSign` precompile](/tron/precompiles) (`0x0a`) is how contract code checks a
 permission.
 
 ## State manager interface
 
-`StateManagerInterface` gains `tokenIdExists(tokenId: bigint)`.
+`StateManagerInterface` provides `tokenIdExists(tokenId: bigint)` and optional readonly
+`checkpointDepth`. In `MerkleStateManager`, the local TRC-10 token registry is persisted per state
+root on `flush()`, with `adoptState()` and `getStateSnapshot()` / `setStateSnapshot()` available for
+fast replica adoption and exact snapshot restoration.
 
 ::: tip Not required for the token opcodes
 `CALLTOKEN` and `TOKENBALANCE` deliberately do **not** call it — they range-check the ID instead.
@@ -61,4 +71,6 @@ A valid but unissued token continues or returns zero. See
 transferred value**, and does not charge for an existing empty account.
 
 It also advances the shared TRON internal nonce — unconditionally at depth 0, and on every nested
-invocation.
+invocation. From fork `4.8.2.2`, calling `SELFDESTRUCT` with a beneficiary already self-destructed
+earlier in the same transaction aborts the whole transaction with `OUT_OF_TIME` (a reverted child
+does not retain its self-destruct marker).

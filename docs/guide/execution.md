@@ -42,7 +42,25 @@ is required and is validated **before** any state is mutated. See
 
 A failure in `runCall()` — including one thrown from a hook — reverts the caller nonce and balance,
 created accounts, the journal, transient storage and block-level access-list checkpoints. Ordinary
-TVM execution errors keep the existing top-level nonce semantics.
+TVM execution errors keep the existing top-level nonce semantics. Opcode Energy exhaustion retains
+the `OUT_OF_GAS` error identifier and populates `TVMError.detail` with Java runtime details.
+
+### Whole-transaction failures (`OUT_OF_TIME`)
+
+`java-tron` rejects certain deterministic conditions with `OutOfTimeException`, aborting the entire
+transaction rather than only the active call frame. In `runCall()`, every frame reverts with
+`exceptionError.error === 'CPU timeout'` (`TVMError.errorMessages.OUT_OF_TIME`), the matching
+`java-tron` text in `exceptionError.detail`, and `executionGasUsed` equal to the full gas limit.
+`runCode()` propagates `TronOutOfTimeError` directly.
+
+These guards follow `Common.forkVersion` (default `'4.8.2.3'`):
+
+| Condition                                                                                                                          | From fork |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `0x0a` (`ValidateMultiSign`) receives the same signer under different signature bytes                                              | `4.7.1`   |
+| Legacy `MODEXP` (Proposal 96 off) with empty base and modulus and exponent longer than 1024 bytes                                  | `4.8.1.1` |
+| `SELFDESTRUCT` to a beneficiary already self-destructed in the same transaction                                                    | `4.8.2.2` |
+| Top-level deployment with `runCall({ contractHashFields: true })`, any outcome except `REVERT` when the code deposit is affordable | `4.8.2.2` |
 
 ### Calls are serialised
 
@@ -86,6 +104,7 @@ fails after the transactions have executed, the **whole block checkpoint** is re
 ## Building blocks
 
 Block builders accept a `rootTransactionId` and `tronTransactionIdPolicy` per `addTransaction()`
-call. See the
+call, and track journal checkpoint baselines across `runTx()`, `runBlock()`, and `BlockBuilder` so
+failures unwind only checkpoints owned by the failing operation. See the
 [`@tvmjs/vm` README](https://github.com/tronweb3/tvmjs-monorepo/tree/master/packages/vm) for the
 builder API.

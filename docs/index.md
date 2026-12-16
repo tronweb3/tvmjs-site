@@ -39,9 +39,9 @@ features:
     linkText: Tracing and events
   - icon: 🤝
     title: java-tron parity
-    details: 1.2.0 introduces @tvmjs/client for local node simulation, aligns Energy pricing with java-tron, and decouples unsupported Ethereum mechanisms.
-    link: /releases/v1.2.0
-    linkText: What's new in 1.2.0
+    details: 1.3.0 adds diagnostic transaction tracing to @tvmjs/client, expands java-tron v4.8.2.3 compatibility across proposals, precompiles and resource settlement, and hardens state and consensus paths.
+    link: /releases/v1.3.0
+    linkText: What's new in 1.3.0
   - icon: 🧭
     title: Familiar from EthereumJS
     details: Forked from EthereumJS, so VM, StateManager, Common and the transaction APIs are the ones you already know — with every TRON difference written down.
@@ -106,5 +106,6 @@ The one difference to internalise first: a contract deployed without an explicit
 | Configure networks, proposals or EIPs               | [Chain Configuration](/guide/chain-configuration)          |
 | Choose between runCode / runCall / runTx / runBlock | [Executing Code](/guide/execution)                         |
 | Port code from EthereumJS                           | [Coming from EthereumJS](/guide/migrating-from-ethereumjs) |
+| Upgrade from 1.2.0                                  | [What's new in 1.3.0](/releases/v1.3.0)                    |
 | Upgrade from 1.1.0                                  | [What's new in 1.2.0](/releases/v1.2.0)                    |
 | Upgrade from 1.0.0                                  | [What's new in 1.1.0](/releases/v1.1.0)                    |

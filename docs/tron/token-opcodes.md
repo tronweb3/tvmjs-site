@@ -16,8 +16,13 @@ make that visible to contract code.
 ## Token IDs are range-checked, not existence-checked
 
 `CALLTOKEN` and `TOKENBALANCE` validate only that the token ID is **in range**. Valid protocol token
-IDs are integers satisfying `1000000 < id <= 2^63 - 1`. `CALLTOKEN` additionally accepts `0` to denote
-that no token is transferred with the call.
+IDs are integers satisfying `1000000 < id <= 2^63 - 1`.
+
+::: warning Changed in 1.3.0
+Starting in 1.3.0, `CALLTOKEN` traps with `INVALID_TOKENID` when `tokenId == 0`, even when
+`tokenValue == 0`. Earlier TVMJS releases accepted `0` as a no-token sentinel; rejecting `0` matches
+`java-tron`.
+:::
 
 They do not require `StateManager.tokenIdExists()` and do not reject an ID just because it is unissued:
 an unissued ID within range continues execution or returns zero. Token IDs outside the valid range are
@@ -34,9 +39,9 @@ range (`Number.MAX_SAFE_INTEGER`).
 
 ::: tip Resolved in 1.2.0
 In 1.1.0, token IDs were converted to JavaScript `number` values internally, which required
-applications to reject token IDs above `Number.MAX_SAFE_INTEGER` (`9007199254740991`). In 1.2.0,
-TVMJS losslessly represents and operates on the complete protocol integer range (`1000000 < id <= 2^63 - 1`,
-plus `0` for `CALLTOKEN`) without key collisions or precision loss.
+applications to reject token IDs above `Number.MAX_SAFE_INTEGER` (`9007199254740991`). Since 1.2.0,
+TVMJS losslessly represents and operates on the complete protocol integer range (`1000000 < id <= 2^63 - 1`)
+without key collisions or precision loss.
 :::
 
 ## Transfers at the message level
@@ -52,7 +57,8 @@ Two TRON-specific errors guard self-transfers:
 
 ## Transaction-level transfers
 
-`tokenId` and `tokenValue` are carried by the **signed legacy transaction format**.
+`tokenId` and `tokenValue` are carried by the **signed legacy transaction format**. Leading zeroes in
+legacy TRC-10 token IDs and values are rejected during decoding and validation.
 
 ::: warning Typed transactions reject token fields
 Nonzero `tokenId` / `tokenValue` are rejected on retained typed transactions (EIP-2930 and EIP-1559).

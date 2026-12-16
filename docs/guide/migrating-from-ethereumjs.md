@@ -52,7 +52,7 @@ TRON chain presets (unless overridden via `params`), and TRON's precompiles (`0x
 - **Account fields** `asset` (TRC-10 balances) and `activePermissions`.
 - **`tokenId` / `tokenValue`** on `Message` and on the signed legacy transaction format.
 - **`rootTransactionId`** as execution context.
-- **`Common.isTron()`**, `activatedProposals`, `isActivatedProposal()`.
+- **`Common.isTron()`**, `forkVersion()`, `isForkVersionPassed()`, `activatedProposals`, `isActivatedProposal()`.
 - **TRON address helpers** in `@tvmjs/util` — see [Addresses](/tron/addresses).
 
 ## Removals
@@ -61,7 +61,7 @@ TRON chain presets (unless overridden via `params`), and TRON's precompiles (`0x
 - **EIP-2929 warm/cold storage pricing**: Removed; all execution is metered using native TRON Energy rules.
 - **EIP-7702 (Set Code Transaction)**: Authorization processing and delegated sender rules are removed.
 - **EIP-4788 (Beacon Block Root)**: Beacon root contract initialization and ring-buffer storage are removed.
-- **Blob transactions (EIP-4844 Type 0x03)**: Blob gas calculations, blob fees, and `KZG_POINT_EVALUATION` are removed.
+- **Blob transactions (EIP-4844 Type 0x03)**: Blob gas calculations, blob fees, and `KZG_POINT_EVALUATION` are removed (opt-in Proposal 89 restores only TRON's zero-valued `BLOBHASH` and `BLOBBASEFEE` compatibility instructions without enabling Blob transactions or EIP-4844/7516).
 - **EIP-7480 (EOF data section access)**: Removed from the supported list.
 - **EIP-170 / EIP-3860 code size configuration options**: Removed from TVM options; deployment constraints follow `java-tron` directly.
 

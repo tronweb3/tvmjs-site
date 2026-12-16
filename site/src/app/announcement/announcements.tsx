@@ -22,7 +22,68 @@ export function NpmPackage({ name }: { name: string }) {
   );
 }
 
+/**
+ * Release announcements rendered on the site, listed newest first. Keep version summaries,
+ * breaking changes and package versions in step with the matching `docs/releases/vX.Y.Z.md`
+ * release notes and `site/src/app/roadmap/milestones.ts`.
+ */
 export const ANNOUNCEMENTS: AnnouncementItem[] = [
+  {
+    time: 'December 16, 2026',
+    title: 'TVMJS 1.3.0 — diagnostic tracing, java-tron v4.8.2.3 parity and hardening',
+    version: '1.3.0',
+    content: (
+      <p>
+        Adds lightweight diagnostic transaction tracing to <NpmPackage name="@tvmjs/client" />, expands{' '}
+        <code>java-tron v4.8.2.3</code> compatibility across <NpmPackage name="@tvmjs/tvm" /> and{' '}
+        <NpmPackage name="@tvmjs/common" /> with <code>forkVersion</code>, opt-in Proposals 89/95/97/99 and
+        whole-transaction <code>OUT_OF_TIME</code> guards, and hardens permissions, state management, tries and
+        consensus locking.
+      </p>
+    ),
+    detailContent: `
+## What's in 1.3.0
+
+1.3.0 adds lightweight diagnostic transaction tracing to \`@tvmjs/client\`, expands \`java-tron v4.8.2.3\` execution, precompile, proposal and resource-settlement compatibility backed by captured Java differential tests, introduces \`Common.forkVersion\` and whole-transaction \`OUT_OF_TIME\` guards, and hardens account permissions, state managers, tries and consensus locking across the monorepo.
+
+## Diagnostic transaction tracing (\`@tvmjs/client\`)
+
+\`@tvmjs/client@1.1.0\` introduces \`{ tracer: 'diagnostic' }\` (\`schemaVersion: '1.0.0'\`) on \`debug_traceTransaction\` while keeping \`structLogger\` as the default:
+
+\`\`\`bash
+curl http://127.0.0.1:9090/tre \\
+  --header 'content-type: application/json' \\
+  --data '{"jsonrpc":"2.0","id":1,"method":"debug_traceTransaction","params":["0x<txid>",{"tracer":"diagnostic","tracerConfig":{"includeCalls":true}}]}'
+\`\`\`
+
+- Returns structured execution \`status\` (\`'SUCCESS' | 'FAILED'\`) and outcome \`code\` (\`'SUCCESS'\`, \`'REVERT'\`, \`'OUT_OF_ENERGY'\`, \`'OUT_OF_TIME'\`, VM exceptions), Energy breakdown and receipt billing, execution metrics, call frame trees, and decoded \`Error(string)\` / \`Panic(uint256)\` / custom revert payloads with failing opcode locations.
+- Bounds per-node replay concurrency with a serialized FIFO queue (up to 32 waiting), configurable allocation budget (\`runtime.maxTraceBytes\`, default 32 MiB), cancellable timeouts, and typed \`TraceError\` reasons (\`TIMEOUT\`, \`BUDGET\`, \`QUEUE_FULL\`, \`UNAVAILABLE\`, \`REPLAY\`).
+- Supports strict \`NodeNext\` TypeScript consumers (\`skipLibCheck: false\`) and declaration emit.
+
+## java-tron v4.8.2.3 compatibility
+
+- **Fork-version tracking (\`@tvmjs/common@1.3.0\`):** Adds \`forkVersion\` (default \`'4.8.2.3'\`), \`Common.forkVersion()\` and \`Common.isForkVersionPassed()\`.
+- **Proposals 89, 95, 96, 97 and 99:** Adds opt-in Proposal 89 (\`ALLOW_TVM_BLOB\` zero-valued \`BLOBHASH\`/\`BLOBBASEFEE\`), Proposal 95 (\`ALLOW_TVM_PRAGUE\` \`BlockHashHistory\` contract in \`@tvmjs/client\`), Proposal 97 (\`ALLOW_HARDEN_RESOURCE_CALCULATION\`), and Proposal 99 (\`ALLOW_OPTIMIZE_TVM_STORAGE\`), while Proposal 96 (\`ALLOW_TVM_OSAKA\`) directly gates \`CLZ\`, TIP-7883 \`MODEXP\`, \`P256VERIFY\` (\`0x100\`), and TIP-854 \`0x09\`/\`0x0a\` calldata validation in TVM.
+- **Whole-transaction \`OUT_OF_TIME\` guards (\`@tvmjs/tvm@1.3.0\`):** Reproduces java-tron transaction-wide aborts (\`TronOutOfTimeError\` / \`TVMError.errorMessages.OUT_OF_TIME\`) for duplicate \`0x0a\` signers (\`4.7.1\`), legacy oversized \`MODEXP\` exponents (\`4.8.1.1\`), \`SELFDESTRUCT\` to an already self-destructed beneficiary (\`4.8.2.2\`), and top-level deployments carrying \`contractHashFields: true\` (\`4.8.2.2\`, any outcome except \`REVERT\` when the code deposit is affordable).
+- **Local resource settlement (\`@tvmjs/client@1.1.0\`):** Adds opt-in adaptive global Energy (\`allowAdaptiveEnergy\`), transaction fee pool (\`allowTransactionFeePool\`), shared free bandwidth (\`publicNetLimit\`), and Stake 2.0 / bandwidth / account-creation settlement aligned with captured Java transactions.
+
+## Compatibility notes
+
+- **\`CALLTOKEN\` rejects \`tokenId == 0\`:** \`CALLTOKEN\` now traps with \`INVALID_TOKENID\` when \`tokenId == 0\`, even if \`tokenValue == 0\`.
+- **\`debug_storageRangeAt\` cursors:** Row keys and \`nextKey\` now use 48-byte full-slot synthetic cursors (96 hex digits without \`0x\`). Restart pagination with \`startKey: null\` after upgrading.
+- **Strict validation and state roots:** \`wallet/broadcasthex\` strictly rejects invalid UTF-8 and malformed protobuf permission/parameter encodings; default account permissions now contribute to genesis state roots in \`@tvmjs/client\`; \`@tvmjs/mpt\` omits explicit zero-valued genesis storage slots and throws on missing nodes during \`walkAllNodes()\` / \`walkAllValueNodes()\`.
+
+## Hardening and stability
+
+- **Permissions & state:** Exact \`int64\` (\`number | bigint\`) permission thresholds and weights, \`createDefaultTronPermissions()\`, \`MerkleStateManager.adoptState()\`, root-scoped persisted TRC-10 token registries, and journal checkpoint baseline tracking across \`runTx()\`, \`runBlock()\` and \`BlockBuilder\`.
+- **Consensus & tries:** Consistent chain-before-consensus locking, atomic per-hash Clique snapshots, explicit iterator lock contexts for non-ALS environments, and hardened MPT/binary-tree checkpoint concurrency and pruning.
+- **Differential testing & stability tooling:** Validated against hundreds of captured \`java-tron v4.8.2.3\` reference cases across Node and Chromium, added a four-hour HTTP stability test harness in \`@tvmjs/client\`, and resolved high-severity dependency audit findings.
+
+## Packages
+
+\`@tvmjs/blockchain\`, \`@tvmjs/common\`, \`@tvmjs/statemanager\`, \`@tvmjs/tvm\` and \`@tvmjs/util\` move to 1.3.0. \`@tvmjs/binarytree\`, \`@tvmjs/block\`, \`@tvmjs/tx\` and \`@tvmjs/vm\` are 1.2.1. \`@tvmjs/client\` is 1.1.0. \`@tvmjs/mpt\` is 1.0.3. \`@tvmjs/rlp\` remains 1.0.0.
+`,
+  },
   {
     time: 'October 14, 2026',
     title: 'TVMJS 1.2.0 — TRON client, energy alignment and execution profiles',

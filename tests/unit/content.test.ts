@@ -21,12 +21,12 @@ describe('milestones', () => {
     expect(Object.keys(STATUS_LABEL)).toContain(milestone.status);
   });
 
-  it('has unique milestone IDs even when a quarter has both a plan and a release', () => {
+  it('has unique milestone IDs even when a quarter has multiple entries', () => {
     const keys = MILESTONES.map((m) => m.id);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(MILESTONES.filter((m) => m.year === '2026' && m.quarter === 'Q4').map((m) => m.status)).toEqual([
-      'planned',
-      'released',
+    expect(MILESTONES.filter((m) => m.year === '2026' && m.quarter === 'Q4').map((m) => m.id)).toEqual([
+      '1.3.0-release',
+      '1.2.0-release',
     ]);
   });
 

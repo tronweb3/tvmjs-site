@@ -16,7 +16,10 @@ const tvm = await createTVM({ stateManager });
 ```
 
 The state manager is where the [TRON account model](/tron/account-model) lives — TRC-10 asset
-balances and multi-signature permissions are stored alongside the TRX balance.
+balances and multi-signature permissions are stored alongside the TRX balance. `MerkleStateManager`
+persists its local TRC-10 token registry per state root on `flush()`, isolates `shallowCopy()` from
+pruning shared nodes or overwriting persisted world roots, and provides `adoptState()` and
+`getStateSnapshot()` / `setStateSnapshot()` for fast replica adoption and exact snapshot restoration.
 
 ### Checkpoints
 
@@ -47,6 +50,12 @@ const blockchain = await createBlockchain();
 const tvm = await createTVM({ blockchain });
 ```
 
+`blockchain.iterator()` holds the chain mutex during callbacks by default; in browsers or other
+environments without `AsyncLocalStorage`, pass mutations through the callback's third `context`
+argument (`context.putBlock()`, `context.delBlock()`, etc.). Clique consensus persists snapshots by
+block hash atomically with block writes and rewinds, using a consistent chain-before-consensus lock
+order.
+
 ## Putting them together
 
 ```ts
@@ -72,4 +81,12 @@ source of confusing chainId, network preset, or proposal mismatches.
 
 `@tvmjs/mpt` (Merkle Patricia Trie) and `@tvmjs/binarytree` back the state manager. Both keep
 checkpoint reads and final batch commits coherent with their optional LRU cache, so a speculative
-put or delete cannot be masked by a stale cached value.
+put or delete cannot be masked by a stale cached value. `@tvmjs/mpt` tracks pruning DAGs
+incrementally and propagates missing-node and lookup errors in `walkAllNodes()` and
+`walkAllValueNodes()`.
+
+::: warning Binary tree non-existence proofs
+`@tvmjs/binarytree` is experimental and not activated for TRON execution. Its node hashes do not yet
+commit to node types, so non-existence proofs from untrusted provers should not be relied upon.
+MPT-based state is unaffected.
+:::
